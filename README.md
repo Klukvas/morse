@@ -6,9 +6,9 @@
 
 ## How Morse works
 
-[![The orchestrator assigns a task to a developer. Independent workers verify the changes, review the code, check UI changes and test the flow. Fixes restart the checks. Only Pet allows automatic releases.](docs/workflow.svg)](docs/workflow.svg)
+[![The orchestrator assigns a task to a developer. Independent workers verify the changes, review the code, check UI changes and test the flow. Fixes restart the checks. Only Pet allows automatic releases.](docs/morse-workflow-en.png)](docs/morse-workflow-en.png)
 
-[View the full diagram](docs/workflow.svg) · [Download the editable Excalidraw file](https://github.com/Klukvas/morse/raw/refs/heads/main/docs/workflow.excalidraw)
+[View the full diagram](docs/morse-workflow-en.png) · [SVG](docs/workflow.svg?lang=en) · [Download the editable Excalidraw file](https://github.com/Klukvas/morse/raw/refs/heads/main/docs/workflow.excalidraw)
 
 > /morse Keep the selected filter after a page reload. Check what happens when I clear the filter or use the Back button.
 
