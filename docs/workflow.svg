@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="844" viewBox="0 0 1000 844" role="img" aria-labelledby="name description" lang="ru">
+  <title id="name">Morse — от задачи до выпуска</title>
+  <desc id="description">Оркестратор определяет профиль и назначает исполнителей. После разработки отдельные исполнители проверяют изменения, проводят ревью, UI Audit для интерфейсов и QA. Если нужны правки, цикл повторяется. После успешных проверок только Pet разрешает автоматический выпуск.</desc>
+  <defs>
+    <linearGradient id="night" x2="0.85" y2="1">
+      <stop stop-color="#211829"/><stop offset=".45" stop-color="#101525"/><stop offset="1" stop-color="#0b1821"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="1" fill="#c6d6ff" opacity=".11"/>
+    </pattern>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill:#f9f8ff; }
+      .brand { font-size:40px; font-weight:750; letter-spacing:-1.6px }
+      .title { font-size:27px; font-weight:700; letter-spacing:-.4px }
+      .label { font-size:23px; font-weight:650 }
+      .body { font-size:20px; fill:#c9d2e4 }
+      .small { font-size:18px; font-weight:600 }
+      .card { fill:#1b2234; stroke:#414b63; stroke-width:1.6 }
+      .line { fill:none; stroke:#94a9ce; stroke-width:2.8; stroke-linejoin:round; stroke-linecap:round }
+      .icon { fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round }
+      .mint { fill:#71e6c1 } .pink { fill:#ff8bae } .iris { fill:#c6b3ff }
+    </style>
+    <marker id="forward" markerWidth="12" markerHeight="14" refX="10" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2 2l7 5-7 5" fill="none" stroke="#94a9ce" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="back" markerWidth="12" markerHeight="14" refX="10" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2 2l7 5-7 5" fill="none" stroke="#ff8bae" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="go" markerWidth="12" markerHeight="14" refX="10" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2 2l7 5-7 5" fill="none" stroke="#71e6c1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="844" rx="28" fill="url(#night)"/>
+  <rect width="1000" height="844" rx="28" fill="url(#grid)"/>
+
+  <g transform="translate(42 23)">
+    <path d="M24 23Q5 23 3 4Q26 3 24 23" fill="#76dfbb"/>
+    <path d="M28 22Q27 2 50 1Q49 21 28 22" fill="#48bc9a"/>
+    <circle cx="15" cy="35" r="14" fill="#fa4b76"/>
+    <circle cx="39" cy="35" r="14" fill="#ff7491"/>
+    <circle cx="27" cy="48" r="14" fill="#cf2258" stroke="#201829" stroke-width="3"/>
+    <path d="M8 32q1-4 5-4m20 3q1-3 5-3M20 46q1-4 5-4" stroke="#ffcad8" stroke-width="3" stroke-linecap="round" fill="none"/>
+  </g>
+  <text x="113" y="69" class="brand">Morse</text>
+  <g transform="translate(254 55)" fill="#ff81a2" stroke="#ff81a2" stroke-linecap="round">
+    <path d="M0 0h14m10 0h14M60 0h14m10 0h14m10 0h14M155 0h14" stroke-width="6"/>
+    <circle cx="144" r="3"/><circle cx="180" r="3"/>
+    <circle cx="202" r="3"/><circle cx="214" r="3"/><circle cx="226" r="3"/><circle cx="248" r="3"/>
+  </g>
+  <text x="958" y="64" text-anchor="end" class="title">От задачи до выпуска</text>
+
+  <g class="card">
+    <rect x="40" y="112" width="248" height="150" rx="20"/>
+    <rect x="332" y="112" width="330" height="150" rx="20" style="fill:#2c2034;stroke:#ad5075"/>
+    <rect x="706" y="112" width="254" height="150" rx="20"/>
+  </g>
+  <g class="line" marker-end="url(#forward)">
+    <path d="M293 187h33"/><path d="M667 187h33"/>
+    <path d="M748 264v70"/>
+  </g>
+  <g class="icon" color="#a6caff" transform="translate(65 139)">
+    <circle cx="15" cy="15" r="14"/><circle cx="15" cy="15" r="8"/><path d="M15 15L30 0M24 6V0m0 6h6"/>
+  </g>
+  <text x="111" y="163" class="title">Задача</text>
+  <text x="65" y="204" class="body">Цель и критерии</text>
+  <text x="65" y="231" class="body">готовности</text>
+  <g class="icon" color="#ff8bae" transform="translate(360 139)">
+    <rect x="10" y="0" width="11" height="10" rx="3"/><path d="M15.5 10v6H5v5m11-5h10v5"/>
+    <rect x="0" y="21" width="10" height="9" rx="2"/><rect x="21" y="21" width="10" height="9" rx="2"/>
+  </g>
+  <text x="406" y="163" class="title pink">Оркестратор</text>
+  <text x="360" y="204" class="body">Определяет профиль,</text>
+  <text x="360" y="231" class="body">ведёт план и делит работу</text>
+  <path class="icon" color="#a6caff" transform="translate(729 139)" d="M9 7l-8 8 8 8m16-16 8 8-8 8M21 2l-8 26"/>
+  <text x="776" y="163" class="title">Разработка</text>
+  <text x="731" y="204" class="body">Исполнитель пишет</text>
+  <text x="731" y="231" class="body">код по плану</text>
+
+  <path d="M928 340v-72" stroke="#ff8bae" fill="none" stroke-dasharray="6 6" stroke-width="2.8" marker-end="url(#back)"/>
+  <text x="837" y="308" text-anchor="middle" class="small pink">Нужны правки</text>
+  <rect x="40" y="340" width="920" height="218" rx="22" fill="#171f30" stroke="#42516b" stroke-width="1.6"/>
+  <text x="68" y="311" class="label">Независимые проверки</text>
+  <g class="line" marker-end="url(#forward)">
+    <path d="M250 404h43"/><path d="M478 404h43"/><path d="M706 404h43"/>
+  </g>
+  <g fill="#273958">
+    <circle cx="158" cy="404" r="34"/><circle cx="386" cy="404" r="34"/>
+    <circle cx="614" cy="404" r="34" fill="#382d54"/><circle cx="842" cy="404" r="34"/>
+  </g>
+  <g class="icon" color="#a6caff">
+    <path transform="translate(158 404)" d="M-17-10l4 4 7-8m-11 16 4 4 7-8m-11 16 4 4 7-8M1-9h15M1 3h15M1 15h15"/>
+    <g transform="translate(386 404)">
+      <circle cx="-3" cy="-3" r="13"/><path d="M7 7l10 10M-9-3l4 4 7-8"/>
+    </g>
+    <g transform="translate(614 404)" color="#c6b3ff">
+      <rect x="-18" y="-14" width="29" height="23" rx="3"/><path d="M-18-7h29M-11 15h13M-5 9v6"/>
+      <rect x="5" y="-3" width="14" height="21" rx="3" fill="#382d54"/><path d="M11 13h2"/>
+    </g>
+    <g transform="translate(842 404)">
+      <circle r="17"/><path d="M-4-8L8 0-4 8Z"/>
+    </g>
+  </g>
+  <g text-anchor="middle">
+    <text x="158" y="475" class="label">Проверка кода</text>
+    <text x="158" y="510" class="body">Состав изменений</text><text x="158" y="535" class="body">и тесты по профилю</text>
+    <text x="386" y="475" class="label">Ревью</text>
+    <text x="386" y="510" class="body">Поиск ошибок</text><text x="386" y="535" class="body">и рисков</text>
+    <text x="614" y="475" class="label iris">UI Audit</text>
+    <text x="614" y="510" class="body">Только при правках</text><text x="614" y="535" class="body">интерфейса</text>
+    <text x="842" y="475" class="label">QA</text>
+    <text x="842" y="510" class="body">Сценарий на</text><text x="842" y="535" class="body">свежей сборке</text>
+  </g>
+
+  <g stroke="#71e6c1" stroke-width="2.7" fill="none">
+    <path d="M500 558v111" marker-end="url(#go)"/>
+    <path d="M501 616H202Q186 616 186 632V669" marker-end="url(#go)"/>
+    <path d="M499 616H798Q814 616 814 632V669" marker-end="url(#go)"/>
+  </g>
+  <rect x="352" y="592" width="296" height="48" rx="24" fill="#143832" stroke="#428c7b" stroke-width="1.5"/>
+  <path d="M376 616l6 6 12-13" class="icon" color="#71e6c1"/>
+  <text x="408" y="623" class="body mint" style="font-weight:600">Проверки пройдены</text>
+
+  <g class="card">
+    <rect x="40" y="675" width="292" height="132" rx="19"/>
+    <rect x="354" y="675" width="292" height="132" rx="19" style="fill:#15302e;stroke:#428c7b"/>
+    <rect x="668" y="675" width="292" height="132" rx="19"/>
+  </g>
+  <g class="icon" color="#a6caff" transform="translate(64 699)">
+    <rect x="1" y="11" width="23" height="17" rx="4"/><path d="M6 11V7a6.5 6.5 0 0113 0v4M12.5 18v4"/>
+  </g>
+  <text x="105" y="723" class="title">Work</text>
+  <text x="64" y="760" class="body">Отдельное разрешение</text><text x="64" y="785" class="body">на коммит и на пуш</text>
+  <path d="M394 697l-16 18h11l-2 12 16-19h-11Z" class="icon" color="#71e6c1"/>
+  <text x="419" y="723" class="title mint">Pet</text>
+  <text x="378" y="760" class="body">Автомёрж и деплой,</text><text x="378" y="785" class="body">если он настроен</text>
+  <g class="icon" color="#c6b3ff" transform="translate(692 699)">
+    <path d="M0 7h6m8 0h14M0 21h15m8 0h5"/><circle cx="10" cy="7" r="4"/><circle cx="19" cy="21" r="4"/>
+  </g>
+  <text x="733" y="723" class="title iris">Custom</text>
+  <text x="692" y="760" class="body">Свои правила проверок,</text><text x="692" y="785" class="body">выпуск вручную</text>
+</svg>
