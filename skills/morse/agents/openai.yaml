@@ -1,4 +1,4 @@
 interface:
   display_name: "Morse"
-  short_description: "Оркестрация разработки с профилями Work, Pet и Custom"
-  default_prompt: "Используй $morse для задачи в текущем репозитории."
+  short_description: "Coordinate development, checks and releases by workspace"
+  default_prompt: "Use $morse to handle the task in this repository. Check the workspace profile and required approvals first."

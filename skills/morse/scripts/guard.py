@@ -130,7 +130,7 @@ def decide(event):
                 actions.append((name, target, False, False, False, args))
     if not actions:
         if re.search(r"\bgit\s+(?:commit|push|merge)\b", command):
-            return output(ask, "Проверьте вложенную команду Git")
+            return output(ask, "Review the nested Git command before continuing.")
         return
     needs = []
     cache = {}
@@ -162,9 +162,9 @@ def decide(event):
             needs.append(verb)
     if needs:
         if len(actions) > 1:
-            return output("deny", "Запросите отдельное Allow для каждой операции Git")
+            return output("deny", "Request approval for each Git operation separately.")
         return output(
-            ask, "Отдельное подтверждение для " + needs[0] + " в ручном режиме"
+            ask, f"Manual mode requires separate approval for {needs[0]}."
         )
 
 
@@ -180,6 +180,6 @@ if __name__ == "__main__":
         RuntimeError,
         subprocess.SubprocessError,
     ):
-        decision = output("deny", "Не удалось проверить команду Git")
+        decision = output("deny", "Could not verify the Git command.")
     if decision:
         print(json.dumps(decision, ensure_ascii=False))

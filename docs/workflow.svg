@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="844" viewBox="0 0 1000 844" role="img" aria-labelledby="name description" lang="ru">
-  <title id="name">Morse — от задачи до выпуска</title>
-  <desc id="description">Оркестратор определяет профиль и назначает исполнителей. После разработки отдельные исполнители проверяют изменения, проводят ревью, UI Audit для интерфейсов и QA. Если нужны правки, цикл повторяется. После успешных проверок только Pet разрешает автоматический выпуск.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="844" viewBox="0 0 1000 844" role="img" aria-labelledby="name description" lang="en">
+  <title id="name">Morse — from task to release</title>
+  <desc id="description">The orchestrator assigns work and tracks approvals. Independent workers verify the changes, review the code, audit UI changes and test the flow. Fixes restart the checks. Only Pet allows automatic releases.</desc>
   <defs>
     <linearGradient id="night" x2="0.85" y2="1">
       <stop stop-color="#211829"/><stop offset=".45" stop-color="#101525"/><stop offset="1" stop-color="#0b1821"/>
@@ -48,7 +48,7 @@
     <circle cx="144" r="3"/><circle cx="180" r="3"/>
     <circle cx="202" r="3"/><circle cx="214" r="3"/><circle cx="226" r="3"/><circle cx="248" r="3"/>
   </g>
-  <text x="958" y="64" text-anchor="end" class="title">От задачи до выпуска</text>
+  <text x="958" y="64" text-anchor="end" class="title">From task to release</text>
 
   <g class="card">
     <rect x="40" y="112" width="248" height="150" rx="20"/>
@@ -62,25 +62,25 @@
   <g class="icon" color="#a6caff" transform="translate(65 139)">
     <circle cx="15" cy="15" r="14"/><circle cx="15" cy="15" r="8"/><path d="M15 15L30 0M24 6V0m0 6h6"/>
   </g>
-  <text x="111" y="163" class="title">Задача</text>
-  <text x="65" y="204" class="body">Цель и критерии</text>
-  <text x="65" y="231" class="body">готовности</text>
+  <text x="111" y="163" class="title">Task</text>
+  <text x="65" y="204" class="body">Set the goal and</text>
+  <text x="65" y="231" class="body">acceptance criteria</text>
   <g class="icon" color="#ff8bae" transform="translate(360 139)">
     <rect x="10" y="0" width="11" height="10" rx="3"/><path d="M15.5 10v6H5v5m11-5h10v5"/>
     <rect x="0" y="21" width="10" height="9" rx="2"/><rect x="21" y="21" width="10" height="9" rx="2"/>
   </g>
-  <text x="406" y="163" class="title pink">Оркестратор</text>
-  <text x="360" y="204" class="body">Определяет профиль,</text>
-  <text x="360" y="231" class="body">ведёт план и делит работу</text>
+  <text x="406" y="163" class="title pink">Orchestrator</text>
+  <text x="360" y="204" class="body">Selects the profile, plans</text>
+  <text x="360" y="231" class="body">the work and assigns tasks</text>
   <path class="icon" color="#a6caff" transform="translate(729 139)" d="M9 7l-8 8 8 8m16-16 8 8-8 8M21 2l-8 26"/>
-  <text x="776" y="163" class="title">Разработка</text>
-  <text x="731" y="204" class="body">Исполнитель пишет</text>
-  <text x="731" y="231" class="body">код по плану</text>
+  <text x="775" y="163" class="title" style="font-size:24px">Development</text>
+  <text x="731" y="204" class="body">A worker implements</text>
+  <text x="731" y="231" class="body">the agreed changes</text>
 
   <path d="M928 340v-72" stroke="#ff8bae" fill="none" stroke-dasharray="6 6" stroke-width="2.8" marker-end="url(#back)"/>
-  <text x="837" y="308" text-anchor="middle" class="small pink">Нужны правки</text>
+  <text x="837" y="308" text-anchor="middle" class="small pink">Needs fixes</text>
   <rect x="40" y="340" width="920" height="218" rx="22" fill="#171f30" stroke="#42516b" stroke-width="1.6"/>
-  <text x="68" y="311" class="label">Независимые проверки</text>
+  <text x="68" y="311" class="label">Independent checks</text>
   <g class="line" marker-end="url(#forward)">
     <path d="M250 404h43"/><path d="M478 404h43"/><path d="M706 404h43"/>
   </g>
@@ -102,14 +102,14 @@
     </g>
   </g>
   <g text-anchor="middle">
-    <text x="158" y="475" class="label">Проверка кода</text>
-    <text x="158" y="510" class="body">Состав изменений</text><text x="158" y="535" class="body">и тесты по профилю</text>
-    <text x="386" y="475" class="label">Ревью</text>
-    <text x="386" y="510" class="body">Поиск ошибок</text><text x="386" y="535" class="body">и рисков</text>
+    <text x="158" y="475" class="label">Verification</text>
+    <text x="158" y="510" class="body">Check scope and</text><text x="158" y="535" class="body">run required tests</text>
+    <text x="386" y="475" class="label">Review</text>
+    <text x="386" y="510" class="body">Look for bugs</text><text x="386" y="535" class="body">and regressions</text>
     <text x="614" y="475" class="label iris">UI Audit</text>
-    <text x="614" y="510" class="body">Только при правках</text><text x="614" y="535" class="body">интерфейса</text>
+    <text x="614" y="510" class="body">Only for changes</text><text x="614" y="535" class="body">to the interface</text>
     <text x="842" y="475" class="label">QA</text>
-    <text x="842" y="510" class="body">Сценарий на</text><text x="842" y="535" class="body">свежей сборке</text>
+    <text x="842" y="510" class="body">Test the flow</text><text x="842" y="535" class="body">on a fresh build</text>
   </g>
 
   <g stroke="#71e6c1" stroke-width="2.7" fill="none">
@@ -118,8 +118,8 @@
     <path d="M499 616H798Q814 616 814 632V669" marker-end="url(#go)"/>
   </g>
   <rect x="352" y="592" width="296" height="48" rx="24" fill="#143832" stroke="#428c7b" stroke-width="1.5"/>
-  <path d="M376 616l6 6 12-13" class="icon" color="#71e6c1"/>
-  <text x="408" y="623" class="body mint" style="font-weight:600">Проверки пройдены</text>
+  <path d="M389 616l6 6 12-13" class="icon" color="#71e6c1"/>
+  <text x="421" y="623" class="body mint" style="font-weight:600">All checks passed</text>
 
   <g class="card">
     <rect x="40" y="675" width="292" height="132" rx="19"/>
@@ -130,13 +130,13 @@
     <rect x="1" y="11" width="23" height="17" rx="4"/><path d="M6 11V7a6.5 6.5 0 0113 0v4M12.5 18v4"/>
   </g>
   <text x="105" y="723" class="title">Work</text>
-  <text x="64" y="760" class="body">Отдельное разрешение</text><text x="64" y="785" class="body">на коммит и на пуш</text>
+  <text x="64" y="760" class="body">Approve commit and</text><text x="64" y="785" class="body">push separately</text>
   <path d="M394 697l-16 18h11l-2 12 16-19h-11Z" class="icon" color="#71e6c1"/>
   <text x="419" y="723" class="title mint">Pet</text>
-  <text x="378" y="760" class="body">Автомёрж и деплой,</text><text x="378" y="785" class="body">если он настроен</text>
+  <text x="378" y="760" class="body">Merge automatically</text><text x="378" y="785" class="body">and deploy if configured</text>
   <g class="icon" color="#c6b3ff" transform="translate(692 699)">
     <path d="M0 7h6m8 0h14M0 21h15m8 0h5"/><circle cx="10" cy="7" r="4"/><circle cx="19" cy="21" r="4"/>
   </g>
   <text x="733" y="723" class="title iris">Custom</text>
-  <text x="692" y="760" class="body">Свои правила проверок,</text><text x="692" y="785" class="body">выпуск вручную</text>
+  <text x="692" y="760" class="body">Set your own checks</text><text x="692" y="785" class="body">and release manually</text>
 </svg>
