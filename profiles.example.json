@@ -1,0 +1,5 @@
+[
+  {"root":"~/src/team","mode":"work","workers":["primary"]},
+  {"root":"~/src/personal","mode":"pet","workers":["primary","fallback"],"prod_dirs":["live"]},
+  {"root":"~/src/lab","mode":"custom","workers":["primary"],"budget":{"M":32},"notes":"Require a benchmark and owner review."}
+]

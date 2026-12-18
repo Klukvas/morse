@@ -1,0 +1,11 @@
+# Records and recovery
+
+Use a private ignored plans directory. Follow the workspace location if specified. Ensure it is ignored before writing. Otherwise use a private directory outside the repository. Never include these files in commits.
+
+* `<slug>-plan.md` holds goal, precedents, alternatives, decision, packages and files, complexity, excluded scope, test matrix, risks and open questions.
+* `<slug>-context.md` holds task ID, package names, profile, stage, branch, revision, PR, phase, decisions, dispatches and effort, verdicts, limits, evidence links, rollback target, actual release state and next step. Update after every phase and at least every ten exchanges.
+* `<slug>-evidence.md` holds build identity, checks with outcomes, review findings, live expected vs actual cases, sanitized screenshots, coverage gaps and proposed commit message. Include both cohorts and fallback cases when relevant. For multiple requests provide a sanitized collection. Use a local secret source for replay, e.g. `curl --cookie "$COOKIE_JAR" https://example.org/health`. Never persist live cookies, tokens, private keys or full request headers in evidence, plans, logs or briefs.
+
+Record progress with `MORSE_TASK="$ID" MORSE_PACKAGE="$PACKAGE" python3 -I "$M/morse.py" checkpoint "$R" verify`. Valid phases are plan, implement, inspect, verify, review, design, qa, deliver, approved, blocked and reported. The command records progress only. It cannot grant permissions.
+
+On resume first run `MORSE_TASK="$ID" python3 -I "$M/morse.py" status "$R"` and compare against current branch, dirty files, log, remote PR/checks and live revision. For pending or finished deliveries the dispatcher may use read-only Git and hosting status commands for this reconciliation. Never send new workers into a pending delivery. Inspect the private state file directly if the profile has drifted. Do not retry delivery on a pending checkpoint. After independent confirmation only, use `reconcile "$R" retry-safe "$SHA"` for a stopped pre-merge attempt with no outstanding effects or `reconcile "$R" delivered "$SHA"` for a confirmed completed operation. Include the same task and package variables. Ambiguous merge, deploy or rollback requires manual resolution. Never infer Work approval from a checkpoint.

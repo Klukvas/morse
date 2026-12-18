@@ -1,0 +1,4 @@
+interface:
+  display_name: "Morse"
+  short_description: "Оркестрация разработки с профилями Work, Pet и Custom"
+  default_prompt: "Используй $morse для задачи в текущем репозитории."
