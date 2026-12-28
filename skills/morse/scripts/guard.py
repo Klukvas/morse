@@ -23,6 +23,44 @@ def output(action, reason):
     }
 
 
+# These commands only use the names they are given. They never run them.
+NAME_ONLY = set(
+    "cd grep egrep fgrep rg ls cat head tail wc diff cmp stat file du tree find uniq jq"
+    " cut sed mkdir rmdir rm touch chmod test [ [[ realpath basename dirname echo printf"
+    " pwd true fi done".split()
+)
+GIT_NAME_ONLY = set(
+    "status log diff show add rm mv checkout switch restore branch grep blame ls-files"
+    " ls-tree rev-parse cat-file merge-base commit push merge".split()
+)
+# Words that may stand in front of the command itself.
+LEADING = {"env", "time", "if", "then", "else", "elif", "do", "while", "until", "!", "{"}
+# Options that make one of these commands run a program.
+RUNS_ARGUMENT = ("-exec", "-ok", "--pre", "-O", "--op", "--exec", "--rec", "--ext", "--host")
+
+
+def uses_names_only(segment):
+    words = list(segment)
+    while words and (words[0] in LEADING or re.match(r"\w+=", words[0])):
+        words.pop(0)
+    # The rest of a redirection such as 2>&1 has no command.
+    if not words or words[0].isdigit() or words[0] == "}":
+        return True
+    if any(word.startswith(RUNS_ARGUMENT) for word in words):
+        return False
+    program, *args = words
+    if program != "git":
+        return program in NAME_ONLY
+    while args[:1] == ["-C"]:
+        args = args[2:]
+    return bool(args) and args[0] in GIT_NAME_ONLY
+
+
+def runs_deploy(segments, command):
+    """False only if every part of the command surely treats deploy as a file or a branch."""
+    return "`" in command or not all(map(uses_names_only, segments))
+
+
 def pet(path):
     try:
         top = Path(morse.git(path, "rev-parse", "--show-toplevel"))
@@ -126,10 +164,10 @@ def decide(event):
                 ["release", "create"],
             ):
                 actions.append((" ".join(args[:2]), target, False, False, False, args))
-            elif name == "deploy":
+            elif name == "deploy" and runs_deploy(segments, command):
                 actions.append((name, target, False, False, False, args))
     if not actions:
-        if re.search(r"\bgit\s+(?:commit|push|merge)\b", command):
+        if re.search(r"\bgit\s+(?:commit|push|merge(?!-(?:base|tree)(?![\w-])))\b", command):
             return output(ask, "Review the nested Git command before continuing.")
         return
     needs = []
