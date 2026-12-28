@@ -18,9 +18,21 @@ If a review finds a problem, the developer receives the relevant findings. Any c
 
 ## Install
 
-You need macOS, Git, Bash, Perl, Python 3.9+ and an Anthropic coding client that supports user skills and Bash `PreToolUse` hooks. Sign in to the primary OpenAI CLI and check that it supports `exec`. Morse uses your CLI’s default model unless you [override it](skills/morse/scripts/worker-models.conf).
+You need macOS, Git, Bash, Perl, Python 3.9+ and an Anthropic coding client that supports user skills and Bash `PreToolUse` hooks. Sign in to each worker CLI that your profile lists: `codex`, `cursor-agent` or `claude`. Morse uses each CLI’s default model unless you [override it](skills/morse/scripts/worker-models.conf).
 
-The Anysphere fallback CLI and Agents Watch are optional. Sign in to GitHub CLI if you plan to use pull requests and hosted CI.
+Verification, UI Audit and QA start a local browser server. Install Node.js 20+ and Playwright where Morse looks for them. Without it these checks stop with code 66, even for backend work.
+
+```bash
+npm install --prefix ~/.local/share/morse playwright
+```
+
+Pet runs `claude` with a separate personal login and refuses a missing login or a company plan. Sign in once if a Pet profile lists it.
+
+```bash
+CLAUDE_CONFIG_DIR="$HOME/.claude-personal" claude auth login
+```
+
+Agents Watch is optional. Sign in to GitHub CLI if you plan to use pull requests and hosted CI.
 
 ```bash
 git clone https://github.com/Klukvas/morse.git
@@ -47,7 +59,7 @@ Replace the empty list with the example below, using your own repository path. I
   {
     "root": "~/src/demo",
     "mode": "work",
-    "workers": ["primary"]
+    "workers": ["claude"]
   }
 ]
 ```
@@ -70,7 +82,7 @@ Use `/morse` to request the skill explicitly. To make it the default for nontriv
 
 | Profile | Who decides | Release policy |
 | --- | --- | --- |
-| [Work](skills/morse/references/work-mode.md) | You approve the plan and scope changes. Only the primary worker is allowed. | Commit and push each require a separate **Allow** prompt. |
+| [Work](skills/morse/references/work-mode.md) | You approve the plan and scope changes. Only `claude` is allowed. | Commit and push each require a separate **Allow** prompt. |
 | [Pet](skills/morse/references/pet-mode.md) | The orchestrator proceeds when checks pass. | Automatic commit, push and merge. Deployment runs when configured. |
 | [Custom](skills/morse/references/custom-mode.md) | Local rules set checks, priorities and limits. | You authorize each release action. |
 
@@ -80,12 +92,23 @@ Use `/morse` to request the skill explicitly. To make it the default for nontriv
 See [example profiles](profiles.example.json) for all three modes.
 
 - `root` selects a physical directory. Work takes precedence over overlapping profiles. A linked worktree and its main checkout must resolve to the same profile.
-- `workers` lists permitted workers. Start with `["primary"]`. The optional `"fallback"` can only implement changes outside Work. All checks use the primary worker and stop if it runs out of quota.
+- `workers` lists permitted workers in order: `codex`, `cursor`, `claude`. Work accepts only `["claude"]`. See [worker failover](#worker-failover).
 - `stage` or `prod_dirs` selects the Pet stage. An explicit `Stage: dev` or `Stage: prod` in the main checkout’s project instructions takes precedence.
 - `budget` caps worker launches across the task, including retries and work packages. Defaults are 16 for S, 48 for M and 112 for L. Token usage varies by task.
 - `notes` adds local project conventions.
 
 **Pet dev** runs targeted checks, merges locally and pushes with `[skip ci]`. **Pet prod** opens a pull request and waits for passing CI. Missing checks or an entirely skipped run block the merge. Configure trusted deployment, smoke test and rollback commands before enabling deployment. Code can merge without a deployment.
+
+### Worker failover
+
+Morse dispatches each role with `run-worker.sh auto` and takes the first worker in the profile’s list. When that worker reports an exhausted quota, Morse restores the files and starts the next one. Development, reviews and checks follow the same order. In Pet, low-effort tasks start with `cursor` if it is listed.
+
+Only an exhausted quota switches workers. A failure, timeout, failed check or edit outside the scope stops the run. Morse remembers each reset time and skips that worker until then. When every worker is out of quota, the run stops with code 75 and reports the reset times.
+
+> [!WARNING]
+> `cursor` runs audits and reviews read-only. Its other roles run without a sandbox. Morse checks and restores the repository, but not files elsewhere or network effects.
+
+**Upgrading:** replace `"primary"` and `"fallback"` in your profiles with worker names. Morse rejects the old values. Work profiles that used `codex` must switch to `claude`, or move to Custom. Open tasks continue under the new list.
 
 ## UI Audit
 
@@ -93,7 +116,7 @@ A small change gets a focused component check. A new screen gets a complete walk
 
 Morse includes a scanner with 24 rules, a [visual review guide](skills/morse/scripts/design.md) and a screenshot comparison tool. The reviewer checks keyboard navigation, focus, contrast, loading, errors and control behavior. For web changes, it compares before and after screenshots at 390 and 1440 pixels.
 
-Web reviews need Node.js 20+, Playwright and either Chromium or Google Chrome. Use the project’s Playwright package or set `MORSE_PLAYWRIGHT` to its local path.
+Web reviews need Node.js 20+, either Chromium or Google Chrome, and Playwright from the [install step](#install).
 
 To run the scanner on its own from the Morse checkout, use the following command.
 

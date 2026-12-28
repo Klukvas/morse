@@ -17,6 +17,7 @@ CACHE_TTL_SECONDS = 24 * 3600
 LIST_TIMEOUT_SECONDS = 60
 STALE_CODEX_LIST_SECONDS = 7 * 24 * 3600
 VERSION = re.compile(r"(?<![a-z])(\d+(?:[.-]\d+)*)(?![a-z\d])")
+WORKERS = ("codex", "cursor", "claude")
 CONF_LINE = re.compile(r'^(\w+)="\$\{\w+:-([^}]*)\}"')
 
 
@@ -122,19 +123,27 @@ def main(argv):
             return 2
         return 0 if argv[3] in CACHE.read_text().split() else 1
     conf = read_conf()
+    workers = WORKERS
+    if "--workers" in argv:
+        workers = argv[argv.index("--workers") + 1 :][:1]
+        workers = workers[0].split(",") if workers else []
+        if not workers or set(workers) - set(WORKERS):
+            print("usage: check_models.py [--refresh] [--workers codex,cursor,claude]")
+            return 64
     notable = False
-    if conf.get("CODEX_MODEL"):
+    if "codex" in workers and conf.get("CODEX_MODEL"):
         codex = codex_models()
         notable |= codex is None
         notable |= check("codex", "CODEX_MODEL", conf["CODEX_MODEL"], codex)
-    if "--primary-only" in argv or not any(
+    if "cursor" in workers and any(
         k.startswith("CURSOR_") and v and v != "auto" for k, v in conf.items()
     ):
-        return 3 if notable else 0
-    cursor = cursor_models("--refresh" in argv)
-    notable |= cursor is None
-    for key in sorted(k for k in conf if k.startswith("CURSOR_")):
-        notable |= check("cursor", key, conf.get(key), cursor)
+        cursor = cursor_models("--refresh" in argv)
+        notable |= cursor is None
+        for key in sorted(k for k in conf if k.startswith("CURSOR_")):
+            notable |= check("cursor", key, conf.get(key), cursor)
+    if "claude" in workers:
+        print(f"OK claude CLAUDE_MODEL={conf.get('CLAUDE_MODEL') or 'CLI default'}")
     return 3 if notable else 0
 
 

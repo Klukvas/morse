@@ -18,6 +18,8 @@ CONFIG = Path.home() / ".config/morse/profiles.json"
 STATE = Path.home() / ".local/state/morse"
 DEFAULT = {"mode": "work", "workers": [], "stage": "manual", "auto_ship": False}
 BUDGET = {"S": 16, "M": 48, "L": 112}
+WORKERS = ("codex", "cursor", "claude")
+LEGACY_WORKERS = (["primary"], ["primary", "fallback"])
 ACTIONS = ("worker", "integrate", "package", "ship")
 
 
@@ -57,9 +59,13 @@ def rules():
         require(mode in ("work", "pet", "custom"), "invalid mode")
         workers = row.get("workers", [])
         require(
-            workers in ([], ["primary"], ["primary", "fallback"]), "invalid workers"
+            isinstance(workers, list)
+            and all(w in WORKERS for w in workers)
+            and len(set(workers)) == len(workers),
+            "workers must be an ordered list of codex, cursor, claude "
+            "(primary and fallback are no longer supported)",
         )
-        require(mode != "work" or "fallback" not in workers, "work forbids fallback")
+        require(mode != "work" or workers in ([], ["claude"]), "work allows only claude")
         require(isinstance(row.get("prod_dirs", []), list), "invalid stage directories")
         require(
             not set(row)
@@ -68,6 +74,31 @@ def rules():
         )
         result.append((root.resolve(), row))
     return result
+
+
+def chain(p, request, effort):
+    """Order the workers for one dispatch. No request can leave the profile's list."""
+    allowed = p["workers"]
+    require(allowed, "no worker configured for this workspace")
+    forced = os.environ.get("PRIMARY_WORKER")
+    require(
+        not forced or forced in allowed, "PRIMARY_WORKER is outside workspace policy"
+    )
+    if request not in ("auto", "primary"):
+        require(request in allowed, "worker disabled by workspace policy")
+        return [request]
+    if p["mode"] == "pet" and effort == "low" and "cursor" in allowed:
+        return ["cursor"] + [w for w in allowed if w != "cursor"]
+    return allowed
+
+
+def only_workers_renamed(old, new):
+    """Tasks opened before workers were named individually continue under the current list."""
+    return (
+        old.get("workers") in LEGACY_WORKERS
+        and bool(new["workers"])
+        and {**old, "workers": new["workers"]} == new
+    )
 
 
 def locate(path, rows):
@@ -164,6 +195,8 @@ def update(cmd, repo, args):
     p = profile(repo)
     if cmd == "profile":
         return p
+    if cmd == "chain":
+        return " ".join(chain(p, *args))
     if cmd == "begin":
         size, *rest = args
         ui = "--ui" in rest
@@ -207,6 +240,16 @@ def update(cmd, repo, args):
                 "base" in data,
                 "legacy task: reconcile existing work before starting new checks",
             )
+            if only_workers_renamed(data["policy"], p):
+                data["log"].append(
+                    {
+                        "ts": int(time.time()),
+                        "phase": "workers_renamed",
+                        "from": data["policy"]["workers"],
+                        "to": p["workers"],
+                    }
+                )
+                data["policy"] = p
             require(
                 data["policy"] == p, "repository or profile changed, reconcile first"
             )
@@ -258,7 +301,6 @@ def update(cmd, repo, args):
                 require(choice in p["workers"], "worker disabled by workspace policy")
                 require(data["used"] < data["limit"], "task dispatch limit reached")
                 role = params[0] if params else "dev"
-                require(choice == "primary" or role == "dev", "checks require primary")
                 if role in checks.ROLES:
                     checks.start(repo, data, entry, role, entry["runs"] + 1, pid)
                 data["used"] += 1
