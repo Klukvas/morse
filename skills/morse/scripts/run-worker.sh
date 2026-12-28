@@ -5,6 +5,8 @@ set -uo pipefail
 readonly EXIT_NO_QUOTA=75
 readonly EXIT_USAGE=64
 readonly EXIT_PROTECTED=65
+readonly EXIT_FAILED=66   # the check failed or its evidence is missing
+readonly EXIT_REPORT=67   # no failure reported, but the report breaks report-format.md
 readonly EXIT_TIMEOUT=124
 readonly EXIT_BROKEN=70   # snapshot restore/check failed — tree state unknown, stop the chain
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P) || exit 64
@@ -312,9 +314,16 @@ fi
 { [[ -n $model_note ]] && echo "$model_note"; cat "$report"; echo; echo "--- files touched (from snapshot, not from the worker's claim) ---"; echo "${touched:-<none>}"; } > "$out"
 case "$role" in
   verify|review|design|live)
-    if ! morse finish "$role" "$MORSE_ATTEMPT" "$$" "$report" "$MORSE_EVIDENCE" >/dev/null 2>"$state_dir/gate"; then
-      { echo "CHECK FAILED: missing or invalid evidence"; tail -3 "$state_dir/gate"; cat "$report"; } > "$out"
-      exit 66
+    morse finish "$role" "$MORSE_ATTEMPT" "$$" "$report" "$MORSE_EVIDENCE" >/dev/null 2>"$state_dir/gate"; gate=$?
+    if (( gate != 0 )); then
+      status=$EXIT_FAILED
+      headline="CHECK FAILED: failing verdict, missing or invalid evidence"
+      if (( gate == EXIT_REPORT )); then
+        status=$EXIT_REPORT
+        headline="REPORT REJECTED: no failure was reported, but the report format is wrong. Nothing to fix in the candidate, run this check again"
+      fi
+      { echo "$headline"; tail -3 "$state_dir/gate"; cat "$report"; } > "$out"
+      exit "$status"
     fi
     if [[ $role == verify || $role == review ]] && grep -q '^UI: YES$' "$report"; then _aw_event design_required; fi ;;
 esac
