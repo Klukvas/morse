@@ -437,8 +437,48 @@ class Chain(test_morse.Morse):
         self.rules[1]["budget"] = {"S": 1}
         self.configure()
         self.init()
-        self.worker("quota", code=64)
+        errors = self.stopped("quota")
         self.assertEqual((self.launched(), self.used()), (["codex"], 1))
+        self.assertIn("dispatch limit reached", errors)
+        self.assertIn("stopped at cursor (dev, exit 64)", self.report())
+        self.assertRegex(self.report(), r"skipped codex: no quota until \d{4}-")
+        self.assertEqual(self.content(), "initial")
+
+    def stopped(self, mode):
+        """Run the chain, expect code 64 and return stderr."""
+        self.n += 1
+        self.env["TEST"] = mode
+        report = self.home / f"out{self.n}"
+        result = subprocess.run(
+            [self.bin / "simulate.sh", "auto", "dev", self.repo, self.brief, report],
+            env=self.env, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 64, result.stderr)
+        return result.stderr
+
+    def test_missing_login_keeps_earlier_reset_times(self):
+        self.init()
+        (self.home / "claude_status").write_text('{"loggedIn": false}')
+        # The first run hits both quotas, the second one reads them from the cache.
+        for launched in (["codex", "cursor"], []):
+            errors = self.stopped("quota")
+            self.assertEqual(self.launched(), launched)
+            self.assertIn("no personal claude login", errors)
+            self.assertIn("stopped at claude (dev, exit 64)", self.report())
+            for name in ("codex", "cursor"):
+                self.assertRegex(self.report(), rf"skipped {name}: no quota until \d{{4}}-")
+        self.assertEqual(self.content(), "initial")
+
+    def test_refusal_without_exhausted_workers_adds_no_report(self):
+        self.rules[1]["workers"] = ["claude", "codex"]
+        self.configure()
+        self.init()
+        (self.home / "claude_status").write_text('{"loggedIn": false}')
+        errors = self.stopped("ok")
+        self.assertIn("no personal claude login", errors)
+        self.assertNotIn("stopped at", errors)
+        self.assertFalse((self.home / f"out{self.n}").exists())
+        self.assertEqual(self.launched(), [])
 
 
 class Supervise(unittest.TestCase):

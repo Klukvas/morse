@@ -103,7 +103,7 @@ See [example profiles](profiles.example.json) for all three modes.
 
 Morse dispatches each role with `run-worker.sh auto` and takes the first worker in the profile’s list. When that worker reports an exhausted quota, Morse restores the files and starts the next one. Development, reviews and checks follow the same order. In Pet, low-effort tasks start with `cursor` if it is listed.
 
-Only an exhausted quota switches workers. A failure, timeout, failed check or edit outside the scope stops the run. Morse remembers each reset time and skips that worker until then. When every worker is out of quota, the run stops with code 75 and reports the reset times.
+Only an exhausted quota switches workers. A failure, timeout, failed check or edit outside the scope stops the run. Morse remembers each reset time and skips that worker until then. When every worker is out of quota, the run stops with code 75 and reports the reset times. If a later worker cannot start, for example without a personal Claude login, the run stops with code 64 and still reports the reset times of the skipped workers.
 
 > [!WARNING]
 > `cursor` runs audits and reviews read-only. Its other roles run without a sandbox. Morse checks and restores the repository, but not files elsewhere or network effects.
