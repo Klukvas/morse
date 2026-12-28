@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import checks
+import report
 
 CONFIG = Path.home() / ".config/morse/profiles.json"
 STATE = Path.home() / ".local/state/morse"
@@ -447,6 +448,9 @@ if __name__ == "__main__":
     try:
         command, directory, *args = sys.argv[1:]
         print(json.dumps(update(command, directory, args), ensure_ascii=False))
+    except report.Unreadable as error:
+        print("Morse:", error, file=sys.stderr)
+        sys.exit(67)
     except (
         OSError,
         ValueError,

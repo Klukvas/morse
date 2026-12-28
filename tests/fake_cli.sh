@@ -1,6 +1,7 @@
 #!/bin/bash
 # One fake for codex, claude and cursor-agent. TEST selects the behavior, TEST_<worker> overrides it.
 me=${0##*/}; me=${me%-agent}; out=
+role=$(sed -n 's/.*ROLE: \([a-z-]*\).*/\1/p' <<<"$*" | head -1)
 if [[ $me == claude && $1 == auth ]]; then
   echo "${CLAUDE_CONFIG_DIR:-default}" >> "$HOME/logins"
   cat "$HOME/claude_status"
@@ -58,6 +59,10 @@ DETACH
     # A normal exit after a scope violation, with a child that keeps writing.
     echo bad > other
     perl -e 'while (1) { select(undef, undef, undef, 0.2); open(F, ">", "other"); print F "late"; close F }' >/dev/null 2>&1 & ;;
+  script)
+    # The test writes the report for a role to report_<role>. Other roles pass.
+    if [[ $role == design ]]; then cp "$HOME/"*.png "$MORSE_EVIDENCE/images/" 2>/dev/null; fi
+    if [[ -f $HOME/report_$role ]]; then say "$(cat "$HOME/report_$role")"; exit 0; fi ;;
   sleep) exec perl -e 'select(undef, undef, undef, 60)' ;;
   quota_index) echo x > staged; git add staged; echo "ERROR: You’ve hit your usage limit." >&2; exit 1 ;;
   crash) echo "rate limit exceeded in src/limiter.ts, usage limit reached for user 7" >&2; exit 1 ;;

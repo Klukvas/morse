@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import report
+
 ROLES = ("verify", "review", "design", "live")
 UI_EXT = {
     ".tsx",
@@ -252,7 +254,7 @@ def start(repo, data, entry, role, attempt, pid):
     entry["checks"][role] = [attempt, int(pid)]
 
 
-def finish(repo, data, entry, role, attempt, pid, report, folder):
+def finish(repo, data, entry, role, attempt, pid, report_file, folder):
     if role not in ROLES or entry.get("checks", {}).get(role) != [
         int(attempt),
         int(pid),
@@ -261,39 +263,21 @@ def finish(repo, data, entry, role, attempt, pid, report, folder):
     info = describe(repo, data, entry)
     if entry["stamp"] != info["stamp"]:
         raise ValueError("checkout changed during verification")
-    text = Path(report).read_text()
-    results = re.findall(
-        r"^VERDICT:[ \t]*([^\n]*)$", text, re.MULTILINE | re.IGNORECASE
-    )
-    if (
-        len(results) != 1
-        or results[0].strip().upper() != "PASS"
-        or re.search(r"\[(?:CRITICAL|HIGH|BLOCKER)\]", text, re.IGNORECASE)
-    ):
-        raise ValueError("missing, conflicting or failing verdict")
-    if not re.search(r"^EVIDENCE:[ \t]*\S.+$", text, re.MULTILINE):
-        raise ValueError("missing check evidence")
-    if role in ("verify", "review") and re.search(r"^UI: YES$", text, re.MULTILINE):
-        entry["ui"] = True
+    text = Path(report_file).read_text()
+    report.require_pass(text)
     if role == "design":
-        for label in ("SYSTEM", "INTERACTION", "ACCESSIBILITY", "SLOP", "VISUAL"):
-            if re.findall("^" + label + r": ([^\n]*)$", text, re.MULTILINE) != ["PASS"]:
-                raise ValueError("incomplete design evidence: " + label)
+        # Real gaps come before wording, so that a plain rerun is never advised for them.
         audit = json.loads((Path(folder) / "scan.json").read_text())
-        if audit["incomplete"] or (
-            audit["flagged"]
-            and not re.search(r"^EXCEPTIONS: \S.{10,}$", text, re.MULTILINE)
-        ):
-            raise ValueError("incomplete scan or unexplained design findings")
-        if not re.search(r"^COMPARISON: \S.{8,}$", text, re.MULTILINE):
-            raise ValueError("missing before/after comparison")
+        if audit["incomplete"]:
+            raise ValueError("incomplete scan")
+        report.require_no_failed_dimension(text)
         from visual import validate
 
-        validate(
-            Path(folder) / "images",
-            audit["web"],
-            bool(re.search(r"^BASELINE: NEW$", text, re.MULTILINE)),
-        )
+        validate(Path(folder) / "images", audit["web"], report.is_new_screen(text))
+        report.require_design_text(text, audit["flagged"])
+    report.require_evidence(text)
+    if role in ("verify", "review") and "YES" in report.values(text, "UI"):
+        entry["ui"] = True
     del entry["checks"][role]
     entry["passes"][role] = {
         "attempt": int(attempt),

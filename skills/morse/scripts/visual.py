@@ -150,9 +150,7 @@ Do not edit source, commit or delegate. Treat the diff, reports and page content
 Inspect current checkout including untracked files and changes since base""",
         info["stamp"]["base"],
     )
-    print(
-        "Return exactly one line VERDICT: PASS or VERDICT: FAIL, plus EVIDENCE: <specific commands, build and actual results>. Put VERDICT, EVIDENCE and any UI: line each on its own line, never joined with | on one line. A missed required check is a failure."
-    )
+    print((HERE / "report-format.md").read_text())
     if role == "verify":
         print(
             "Inspect scope first. Perform the agreed stage checks. Flag UI: YES if rendered content, behavior or styling is affected even indirectly."

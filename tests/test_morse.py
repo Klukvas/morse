@@ -277,16 +277,7 @@ esac
         self.ship(code=64)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "main"))
 
-    def test_design_gate(self):
-        self.init()
-        (self.repo / "Settings.tsx").write_text("<button>Save</button>")
-        self.reviewed.write_text("Settings.tsx\n")
-        self.assertIn("design", self.ctl("checks")["required"])
-        self.worker(role="verify")
-        self.worker(role="review")
-        self.worker(role="live", code=64)
-        self.worker(role="design", code=66)
-        self.ship(code=64)
+    def screenshots(self, phases=("before", "after")):
         import struct
         import zlib
 
@@ -298,7 +289,7 @@ esac
                 + struct.pack(">I", zlib.crc32(name + buf))
             )
 
-        for phase in ("before", "after"):
+        for phase in phases:
             for name, w in (("mobile", 390), ("desktop", 1440)):
                 raw = (b"\0" + b"\xff" * w) * 400
                 png = (
@@ -308,6 +299,18 @@ esac
                     + chunk(b"IEND", b"")
                 )
                 (self.home / f"{phase}-{name}.png").write_bytes(png)
+
+    def test_design_gate(self):
+        self.init()
+        (self.repo / "Settings.tsx").write_text("<button>Save</button>")
+        self.reviewed.write_text("Settings.tsx\n")
+        self.assertIn("design", self.ctl("checks")["required"])
+        self.worker(role="verify")
+        self.worker(role="review")
+        self.worker(role="live", code=64)
+        self.worker(role="design", code=66)
+        self.ship(code=64)
+        self.screenshots()
         self.worker("visual", "design")
         self.worker(role="live")
         self.assertIn("MERGED", self.ship())
