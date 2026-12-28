@@ -48,7 +48,7 @@ fi
 # Each provider runs as a separate process of this script: its own attempt, log, evidence, browser and traps.
 # Only a confirmed quota result with restored files (75) moves on to the next one.
 run_chain() {
-  local name rc=$EXIT_NO_QUOTA skipped=""
+  local name rc=$EXIT_NO_QUOTA skipped="" result=ran
   trap_signals stop_relay
   for name in $order; do
     relay "$BASH" "$SCRIPT_DIR/$(basename "$0")" "$name" "$role" "$repo" "$brief" "$out" "$effort"; rc=$?
@@ -59,9 +59,11 @@ run_chain() {
   if (( rc == EXIT_NO_QUOTA )); then
     { echo "No worker has quota."; printf '%s' "$skipped"; } > "$out"
     echo "run-worker: no worker has quota, see $out" >&2
-  elif (( rc != EXIT_USAGE )); then
-    { echo; echo "--- worker chain ---"; echo "ran $name ($role, exit $rc)"; printf '%s' "$skipped"; } >> "$out"
-    echo "run-worker: ran $name ($role, exit $rc)" >&2
+  elif (( rc != EXIT_USAGE )) || [[ -n $skipped ]]; then
+    # A refused worker was not launched. Its own reason is on stderr.
+    (( rc == EXIT_USAGE )) && result="stopped at"
+    { echo; echo "--- worker chain ---"; echo "$result $name ($role, exit $rc)"; printf '%s' "$skipped"; } >> "$out"
+    echo "run-worker: $result $name ($role, exit $rc)" >&2
   fi
   exit "$rc"
 }
