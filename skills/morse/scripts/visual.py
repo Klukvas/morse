@@ -1,4 +1,4 @@
-"""Supply the primary worker with scoped inspection material and check its evidence."""
+"""Supply the worker with scoped inspection material and check its evidence."""
 
 import json
 import re
@@ -9,6 +9,17 @@ import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# Files slop/scan.mjs silently skips; passing them makes it exit 2 ("Missing or
+# unsupported changed source"). Keep in step with SKIPPED_FILE in slop/sources.mjs.
+SCANNER_SKIPPED = re.compile(
+    r"\.(spec|test|stories|testing)\.[cm]?[jt]sx?$|\.d\.[cm]?ts$|\.min\.|\.map$"
+    r"|(^|/)(package|package-lock|tsconfig[\w.-]*|composer|manifest)\.json$"
+)
+# JSON files slop/scan.mjs reads as copy. Keep in step with COPY_JSON in slop/sources.mjs.
+SCANNER_COPY_JSON = re.compile(
+    r"(^|/)(messages[\w-]*|locales?|i18n|lang|translations|content)(/|\.json$)"
+    r"|(^|/)[a-z]{2}([-_][A-Za-z]{2,4})?\.json$|content[\w-]*\.json$"
+)
 WEB = {
     ".tsx",
     ".jsx",
@@ -79,11 +90,12 @@ def scan(repo, paths, out):
         p
         for p in paths
         if (repo / p).is_file()
+        and not SCANNER_SKIPPED.search(p)
         and (
             Path(p).suffix.lower() in WEB
             or (
                 p.endswith(".json")
-                and re.search(r"locale|i18n|translations|messages|content", p)
+                and SCANNER_COPY_JSON.search(p)
             )
         )
     ]
@@ -139,7 +151,7 @@ Inspect current checkout including untracked files and changes since base""",
         info["stamp"]["base"],
     )
     print(
-        "Return exactly one line VERDICT: PASS or VERDICT: FAIL, plus EVIDENCE: <specific commands, build and actual results>. A missed required check is a failure."
+        "Return exactly one line VERDICT: PASS or VERDICT: FAIL, plus EVIDENCE: <specific commands, build and actual results>. Put VERDICT, EVIDENCE and any UI: line each on its own line, never joined with | on one line. A missed required check is a failure."
     )
     if role == "verify":
         print(
@@ -147,7 +159,7 @@ Inspect current checkout including untracked files and changes since base""",
         )
     if role == "review":
         print(
-            "Independently review correctness, security, regressions and conventions. Unresolved high risks fail. Include UI: YES if rendered behavior is affected."
+            "Independently review correctness, security, regressions and conventions by reading the diff and code. Do not build, start servers or drive a browser: runtime and browser QA belong to verify and live, so their absence is not a review failure. Unresolved high risks fail. Include UI: YES if rendered behavior is affected."
         )
     if role == "live":
         print(

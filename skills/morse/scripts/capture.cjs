@@ -18,7 +18,10 @@ async function run() {
   if (!fs.existsSync(chromium.executablePath()) && fs.existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')) {
     options.channel = 'chrome';
   }
-  const browser = await chromium.launch(options);
+  // The server runs outside the sandbox; launch options (channel) reach it as a header, and it rejects unsafe ones.
+  const browser = process.env.MORSE_PW_WS
+    ? await chromium.connect(process.env.MORSE_PW_WS, {headers:{'x-playwright-launch-options':JSON.stringify(options)}})
+    : await chromium.launch(options);
   try {
     fs.mkdirSync(directory, {recursive:true, mode:0o700});
     for (const [label,width,height] of [['desktop',1440,900],['mobile',390,844]]) {

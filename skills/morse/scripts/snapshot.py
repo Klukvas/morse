@@ -53,8 +53,9 @@ def protected(key):
 def files():
     paths = set(dirty())
     paths.update(
+        # Nested worktrees and repos show up as "dir/" entries; they are not repo state and are not regular files.
         filter(
-            None,
+            lambda item: item and not item.endswith("/"),
             git(
                 "ls-files",
                 "-z",
@@ -67,6 +68,8 @@ def files():
                 ":(glob)**/.claude/**",
                 ":(glob)**/.github/**",
                 ":(exclude,glob)**/.claude/worktrees/**",
+                # Installed dependencies ship their own .github/.env files; they are not repo state.
+                ":(exclude,glob)**/node_modules/**",
             )
             .decode()
             .split("\0"),

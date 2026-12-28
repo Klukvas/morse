@@ -105,7 +105,9 @@ if (( commit_only )); then reserve package - "$stage" "$base"; else reserve ship
 mark commit
 while IFS= read -r path; do
   if [[ -e "$repo/$path" || -L "$repo/$path" ]] || git_in --literal-pathspecs ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then
-    git_in --literal-pathspecs add -A -- "$path" || { echo "cannot stage reviewed path: $path"; exit "$EXIT_NOTHING"; }
+    # A tracked file under an ignored directory (e.g. scripts/) is refused by `add -A`; `add -u` stages it.
+    if git_in --literal-pathspecs ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then stage_mode=-u; else stage_mode=-A; fi
+    git_in --literal-pathspecs add "$stage_mode" -- "$path" || { echo "cannot stage reviewed path: $path"; exit "$EXIT_NOTHING"; }
   fi
 done <<<"$reviewed"
 scope within "$files_from" --cached || exit "$EXIT_NOTHING"

@@ -5,6 +5,8 @@ umask 077
 [[ $# == 3 || $# == 4 ]] || { echo "usage: check.sh REPO BRIEF NEW_REPORT_DIRECTORY [effort]" >&2; exit 64; }
 repo=$(cd "$1" && pwd -P)
 dir=$(cd "$(dirname "$0")" && pwd -P)
+source "$dir/runtime.sh"
+trap_signals stop_relay
 brief=$2
 [[ -s $brief ]] || exit 64
 parent=$(cd "$(dirname "$3")" && pwd -P)
@@ -19,7 +21,7 @@ for role in verify review design live; do
     [[ $design == 1 ]] || continue
   fi
   echo "CHECK $role"
-  if "$dir/run-worker.sh" primary "$role" "$repo" "$brief" "$reports/$role.md" "$effort"; then
+  if relay "$dir/run-worker.sh" auto "$role" "$repo" "$brief" "$reports/$role.md" "$effort"; then
     echo "PASS $role"
   else
     rc=$?

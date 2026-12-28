@@ -7,7 +7,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[1] / "skills/morse/scripts"
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "skills/morse/scripts"
+if not SRC.is_dir():
+    SRC = ROOT / "morse/scripts"
+FAKE_CLI = Path(__file__).resolve().with_name("fake_cli.sh")
+CHAINS = {
+    "work": ["claude"],
+    "pet": ["codex", "cursor", "claude"],
+    "custom": ["codex"],
+}
 
 
 class Morse(unittest.TestCase):
@@ -35,38 +44,26 @@ class Morse(unittest.TestCase):
             {
                 "root": str(home / k),
                 "mode": k,
-                "workers": ["primary"] + (["fallback"] if k == "pet" else []),
+                "workers": CHAINS[k],
                 "prod_dirs": ["live"],
             }
             for k in ("work", "pet", "custom")
         ]
         self.configure()
-        self.mock(
-            "codex",
-            r"""
-while [[ $# -gt 0 ]]; do
-  case $1 in -C) cd "$2" || exit 1; shift 2 ;; -o) out=$2; shift 2 ;; *) shift ;; esac
-done
-[[ $GIT_ALLOW_PROTOCOL == none ]] || exit 8
-case "$TEST" in
-  ok) echo ok > "file a" ;;
-  scope) echo bad > other; echo bad > "file a" ;;
-  secret) echo bad > deep/nest/.env ;;
-  link) rm -f "file a"; ln -s "$HOME/victim" "file a"; exit 1 ;;
-  commit) git commit --allow-empty -qm forbidden && exit 7 ;;
-  quota) echo "usage limit reached"; exit 1 ;;
-esac
-if [[ $TEST == fail ]]; then echo "VERDICT: FAIL" > "$out"; exit 0; fi
-echo "VERDICT: PASS" > "$out"
-echo "EVIDENCE: isolated fixture" >> "$out"
-if [[ $TEST == visual ]]; then
-  cp "$HOME/"*.png "$MORSE_EVIDENCE/images/"
-  printf '%s\n' 'VISUAL: PASS' 'SYSTEM: PASS' 'INTERACTION: PASS' 'ACCESSIBILITY: PASS' 'SLOP: PASS' 'COMPARISON: label updated, controls aligned' >> "$out"
-fi
-""",
+        # Every CLI is faked, so a test can never reach a real provider.
+        for name in ("codex", "claude", "cursor-agent"):
+            shutil.copy(FAKE_CLI, self.bin / name)
+            (self.bin / name).chmod(0o700)
+        (home / "claude_status").write_text(
+            json.dumps({"loggedIn": True, "subscriptionType": "pro"})
+        )
+        playwright = home / ".local/share/morse/node_modules/playwright"
+        playwright.mkdir(parents=True)
+        (playwright / "cli.js").write_text(
+            "console.log('Listening on ws://127.0.0.1:1/' + process.pid);"
+            "setInterval(() => {}, 1000);"
         )
         self.mock("sleep", "exit 0")
-        self.mock("cursor-agent", 'echo "VERDICT: PASS"')
         self.mock(
             "gh",
             r"""
@@ -149,7 +146,7 @@ esac
         )
         self.assertEqual(got, want, cmd)
 
-    def worker(self, test="", role="dev", code=0, who="primary"):
+    def worker(self, test="", role="dev", code=0, who="auto", effort="medium"):
         self.n += 1
         self.env["TEST"] = test
         return self.call(
@@ -159,6 +156,7 @@ esac
             self.repo,
             self.brief,
             self.home / f"out{self.n}",
+            effort,
             code=code,
         )
 
@@ -189,7 +187,7 @@ esac
     def test_work(self):
         self.init("work")
         self.worker("ok")
-        self.worker(who="fallback", code=64)
+        self.worker(who="cursor", code=64)
         self.ship(code=64)
         self.call(self.bin / "integrate.sh", self.repo, "dev", "feat", "main", code=64)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "main"))
@@ -250,7 +248,9 @@ esac
         settings = self.home / ".claude/settings.json"
         settings.parent.mkdir()
         settings.write_text('{"other":42}')
-        installer = SRC.parents[2] / "install.py"
+        installer = ROOT / "install.py"
+        if not installer.exists():
+            self.skipTest("the installer lives in the public repository")
         self.call("python3", installer, "--hook")
         result = json.loads(settings.read_text())
         self.assertEqual(result["other"], 42)
@@ -276,11 +276,6 @@ esac
         (self.repo / "file a").write_text("different")
         self.ship(code=64)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "main"))
-
-    def test_checks_only_primary(self):
-        self.init()
-        for role in ("verify", "audit", "review", "design", "qa", "live"):
-            self.worker(role=role, code=64, who="fallback")
 
     def test_design_gate(self):
         self.init()
@@ -482,14 +477,14 @@ esac
 
     def test_quota_and_journal(self):
         self.init()
-        self.worker("quota", code=75)
-        self.worker("ok", code=75)
-        self.worker(who="fallback")
+        self.worker("quota", code=75, who="codex")
+        self.worker("ok", code=75, who="codex")
+        self.worker(who="cursor")
         events = list((self.home / ".local/state/agents-watch/factory").glob("*.jsonl"))
         self.assertTrue(events)
         rows = [json.loads(line) for line in events[0].read_text().splitlines()]
         self.assertEqual(rows[-1]["task_id"], self.env["MORSE_TASK"])
-        self.assertEqual(rows[-1]["attempt"], 3)
+        self.assertEqual(rows[-1]["attempt"], 2)
         self.assertNotIn("OWNED PATHS", events[0].read_text())
 
     def test_dev(self):
