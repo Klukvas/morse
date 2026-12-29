@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import morse
+import shelltext
 
 
 def output(action, reason):
@@ -83,41 +84,45 @@ def decide(event):
         return
     mode = event.get("permission_mode", "default")
     ask = "ask" if mode in ("default", "acceptEdits", "auto") else "deny"
-    cwd = Path(event.get("cwd") or os.getcwd()).resolve()
+    session = Path(event.get("cwd") or os.getcwd())
+    uncertain = bool(
+        re.search(r"\bGIT_(?:DIR|WORK_TREE|COMMON_DIR|CONFIG\w*)=", command)
+    )
+    command = shelltext.without_data(command)
     # Quoted paths, chained commands and multiple -C flags.
     parser = shlex.shlex(
         command.replace("\n", " ; "), posix=True, punctuation_chars=";&|()"
     )
     parser.whitespace_split = True
     parser.commenters = ""
-    segments = [[]]
+    segments, separators = [[]], []
     for token in parser:
         if re.fullmatch(r"[;&|()]+", token):
             segments.append([])
+            separators.append(token)
         else:
             segments[-1].append(token)
-    actions = []
-    uncertain = bool(
-        re.search(r"\bGIT_(?:DIR|WORK_TREE|COMMON_DIR|CONFIG\w*)=", command)
+    variables = shelltext.plain_variables(command, segments, separators)
+    folders, is_lost = shelltext.possible_folders(
+        segments, separators, session.resolve(), variables
     )
-    for segment in segments:
-        if not segment:
-            continue
-        if segment[0] == "cd":
-            cwd = (cwd / os.path.expanduser(segment[-1])).resolve()
+    uncertain |= is_lost
+    actions = []
+    for segment, current in zip(segments, folders):
+        if not segment or segment[0] == "cd":
             continue
         for i, word in enumerate(segment):
             name = Path(word).name
             if name not in ("git", "gh", "deploy", "ship.sh", "integrate.sh"):
                 continue
             args = segment[i + 1 :]
-            target = cwd
+            targets = current
             while args and args[0].startswith("-"):
                 flag = args.pop(0)
                 if flag == "-C" and args:
-                    target = (target / os.path.expanduser(args.pop(0))).resolve()
+                    targets = shelltext.enter(targets, args.pop(0), variables)
                 elif flag.startswith("-C") and len(flag) > 2:
-                    target = (target / os.path.expanduser(flag[2:])).resolve()
+                    targets = shelltext.enter(targets, flag[2:], variables)
                 elif flag in (
                     "-c",
                     "--git-dir",
@@ -157,15 +162,15 @@ def decide(event):
                     or rewrite
                     or hard
                 ):
-                    actions.append((verb, target, rewrite, hard, forced, args))
+                    actions.append((verb, targets, rewrite, hard, forced, args))
             elif name == "gh" and args[:2] in (
                 ["pr", "merge"],
                 ["pr", "create"],
                 ["release", "create"],
             ):
-                actions.append((" ".join(args[:2]), target, False, False, False, args))
+                actions.append((" ".join(args[:2]), targets, False, False, False, args))
             elif name == "deploy" and runs_deploy(segments, command):
-                actions.append((name, target, False, False, False, args))
+                actions.append((name, targets, False, False, False, args))
     if not actions:
         if re.search(r"\bgit\s+(?:commit|push|merge(?!-(?:base|tree)(?![\w-])))\b", command):
             return output(ask, "Review the nested Git command before continuing.")
@@ -178,11 +183,11 @@ def decide(event):
             cache[path] = pet(path)
         return cache[path]
 
-    for verb, target, rewrite, hard, forced, args in actions:
+    for verb, targets, rewrite, hard, forced, args in actions:
         autonomous = (
             not uncertain
-            and trusted(target)
-            and trusted(Path(event.get("cwd") or os.getcwd()))
+            and all(map(trusted, targets))
+            and trusted(session)
         )
         if (
             rewrite
